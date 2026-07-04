@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday, Bestie!</title>
+    <style>
+        :root {
+            --primary-yellow: #fde047;
+            --dark-yellow: #eab308;
+            --light-yellow: #fef08a;
+            --bg-cream: #fefce8;
+            --text-dark: #451a03;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Password Lock Screen Layer */
+        #lockScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-cream);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .lock-card {
+            background: white;
+            padding: 35px 20px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(234, 179, 8, 0.2);
+            text-align: center;
+            width: 88%;
+            max-width: 340px;
+            border: 2px solid var(--light-yellow);
+        }
+
+        .lock-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .lock-card h2 {
+            margin: 0 0 8px 0;
+            color: var(--dark-yellow);
+            font-size: 1.5rem;
+        }
+
+        .lock-card p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        .date-inputs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .date-inputs select {
+            padding: 12px 8px;
+            font-size: 1rem;
+            border: 2px solid var(--light-yellow);
+            border-radius: 12px;
+            background: white;
+            color: var(--text-dark);
+            outline: none;
+            flex: 1;
+            max-width: 130px;
+            -webkit-appearance: none;
+            appearance: none;
+            text-align: center;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 1rem;
+            margin-top: -10px;
+            margin-bottom: 15px;
+            display: none;
+            font-weight: bold;
+            background-color: #fee2e2;
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px dashed #fca5a5;
+        }
+
+        /* Main Content Layout */
+        #mainContent {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .container {
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 15px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(234, 179, 8, 0.12);
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            color: var(--dark-yellow);
+            font-size: 1.8rem;
+            margin-top: 5px;
+            margin-bottom: 8px;
+        }
+
+        .intro-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            padding: 0 5px;
+        }
+
+        .cake-area {
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .cake-emoji {
+            font-size: 4rem;
+            display: inline-block;
+        }
+
+        .flame {
+            font-size: 1.2rem;
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: opacity 0.5s ease;
+        }
+
+        .flame.blown-out {
+            opacity: 0;
+        }
+
+        .btn {
+            background-color: var(--primary-yellow);
+            color: var(--text-dark);
+            border: 2px solid var(--dark-yellow);
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            width: 100%;
+            box-sizing: border-box;
+            transition: transform 0.1s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Relationship Tracker Grid Styling */
+        .tracker-title {
+            color: var(--dark-yellow);
+            margin: 15px 0 5px 0;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        
+        .tracker-subtitle {
+            font-size: 0.8rem;
+            margin: 0 0 15px 0;
+            opacity: 0.6;
+        }
+
+        .time-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .time-box {
+            background: var(--bg-cream);
+            border: 2px solid var(--light-yellow);
+            border-radius: 12px;
+            padding: 10px 4px;
+            text-align: center;
+        }
+
+        .time-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--text-dark);
+            display: block;
+        }
+
+        .time-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            opacity: 0.7;
+            letter-spacing: 0.5px;
+        }
+
+        /* 4 Photos Grid */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 20px 0 10px 0;
+        }
+
+        .photo-box {
+            background-color: var(--light-yellow);
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            border: 2px solid white;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-placeholder {
+            font-size: 0.85rem;
+            color: var(--text-dark);
+            opacity: 0.6;
+            font-weight: bold;
+        }
+
+        /* 2 Cards Layout Down Below */
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border: 2px solid var(--light-yellow);
+            border-radius: 16px;
+            padding: 15px 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.04);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .card:active {
+            background-color: #fffbeb;
+            transform: scale(0.96);
+        }
+
+        .card-icon {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+
+        .card-title {
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        /* Modals styling */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(69, 26, 3, 0.4);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1100;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px 20px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 340px;
+            text-align: left;
+            border-top: 6px solid var(--primary-yellow);
+            animation: popIn 0.25s ease-out;
+            box-sizing: border-box;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content p {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin: 15px 0;
+        }
+
+        .close-btn {
+            background: var(--light-yellow);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* Stationary Background Flowers */
+        .flower-bg {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            opacity: 0;
+            pointer-events: none;
+            display: none;
+        }
+
+        .bloom {
+            display: block;
+            animation: bloomGrow 2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes bloomGrow {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            100% { transform: scale(1) rotate(35deg); opacity: 0.3; }
+        }
+
+        .f1 { top: 2%; left: 2%; animation-delay: 0.1s; }
+        .f2 { top: 18%; right: 1%; animation-delay: 0.4s; }
+        .f3 { top: 40%; left: -4%; animation-delay: 0.2s; }
+        .f4 { top: 55%; right: -4%; animation-delay: 0.5s; }
+        .f5 { bottom: 12%; left: 3%; animation-delay: 0.3s; }
+        .f6 { bottom: 2%; right: 4%; animation-delay: 0.6s; }
+
+        /* Falling Petals container and animation elements */
+        .petal-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+            display: none;
+        }
+
+        .petal {
+            position: absolute;
+            top: -20px;
+            background-color: #fde047;
+            border-radius: 50% 0 50% 50%;
+            opacity: 0.7;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                top: -20px;
+                transform: translateX(0) rotate(0deg);
+            }
+            100% {
+                top: 105vh;
+                transform: translateX(80px) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <svg style="display: none;">
+        <g id="single-flower">
+            <circle cx="50" cy="50" r="12" fill="#eab308"/>
+            <circle cx="50" cy="26" r="15" fill="#fde047"/>
+            <circle cx="50" cy="74" r="15" fill="#fde047"/>
+            <circle cx="26" cy="50" r="15" fill="#fde047"/>
+            <circle cx="74" cy="50" r="15" fill="#fde047"/>
+            <circle cx="33" cy="33" r="13" fill="#fef08a"/>
+            <circle cx="67" cy="67" r="13" fill="#fef08a"/>
+            <circle cx="67" cy="33" r="13" fill="#fef08a"/>
+            <circle cx="33" cy="67" r="13" fill="#fef08a"/>
+        </g>
+    </svg>
+
+    <div class="flower-bg f1" id="fl1"><svg viewBox="0 0 100 100"><use href="#single-flower"/></svg></div>
+    <div class="flower-bg f2" id="fl2"><svg viewBox="0 0 100 100"><use href="#single-flower"/></svg></div>
+    <div class="flower-bg f3" id="fl3"><svg viewBox="0 0 100 100"><use href="#single-flower"/></svg></div>
+    <div class="flower-bg f4" id="fl4"><svg viewBox="0 0 100 100"><use href="#single-flower"/></svg></div>
+    <div class="flower-bg f5" id="fl5"><svg viewBox="0 0 100 100"><use href="#single-flower"/></svg></div>
+    <div class="flower-bg f6" id="fl6"><svg viewBox="0 0 100 100"><use href="#single-flower"/></svg></div>
+
+    <div class="petal-container" id="petalContainer"></div>
+
+    <div id="lockScreen">
+        <div class="lock-card">
+            <span class="lock-icon">🎁</span>
+            <h2>Special Surprise</h2>
+            <p>Enter your birthdate to unlock your gift!</p>
+            
+            <div class="date-inputs">
+                <select id="birthMonth">
+                    <option value="">Month</option>
+                    <option value="01">January</option>
+                    <option value="02">February</option>
+                    <option value="03">March</option>
+                    <option value="04">April</option>
+                    <option value="05">May</option>
+                    <option value="06">June</option>
+                    <option value="07">July</option>
+                    <option value="08">August</option>
+                    <option value="09">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                </select>
+
+                <select id="birthDay">
+                    <option value="">Day</option>
+                    <script>
+                        for (let i = 1; i <= 31; i++) {
+                            let val = i < 10 ? '0' + i : i;
+                            document.write(`<option value="${val}">${i}</option>`);
+                        }
+                    </script>
+                </select>
+            </div>
+            
+            <div class="error-msg" id="errorMsg"></div>
+            <button class="btn" onclick="checkPassword()">Unlock Gift✨</button>
+        </div>
+    </div>
+
+    <div id="mainContent">
+        <div class="container">
+            <h1>Happy Birthday, KLINGKLONG✨</h1>
+            <p class="intro-text">To my absolute favorite person!! thank you for being the brightest light in my life. Wishing you the most wonderful day filled with joy and everything!</p>
+
+            <div class="cake-area">
+                <span class="flame" id="candleFlame">🔥</span>
+                <span class="cake-emoji">🎂</span>
+            </div>
+            <button class="btn" id="blowBtn" onclick="blowCandle()">Make a Wish & Blow Candle</button>
+
+            <hr style="border: 0; height: 1px; background: var(--light-yellow); margin: 25px 0;">
+
+            <!-- Relationship Time Counter Layout -->
+            <div class="tracker-title">Time</div>
+            <div class="tracker-subtitle">Since the day you became my favorite blessing</div>
+            
+            <div class="time-container">
+                <div class="time-box">
+                    <span class="time-value" id="box-days">00</span>
+                    <span class="time-label">Days</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-value" id="box-hours">00</span>
+                    <span class="time-label">Hours</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-value" id="box-mins">00</span>
+                    <span class="time-label">Mins</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-value" id="box-secs">00</span>
+                    <span class="time-label">Secs</span>
+                </div>
+            </div>
+            <p style="font-size: 0.75rem; margin: 0 0 15px 0; opacity: 0.7; font-style: italic;">"Every second with you is a dream come true."</p>
+
+            <hr style="border: 0; height: 1px; background: var(--light-yellow); margin: 25px 0;">
+
+            <h3 style="color: var(--dark-yellow); margin: 0 0 5px 0; font-size: 1.2rem;">YOUR BEST FACE</h3>
+            
+            <div class="photo-grid">
+                <div class="photo-box">
+                    <img src="photo1.jpg" alt="Memory 1" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <span class="photo-placeholder" style="display:none;">📸 Photo 1</span>
+                </div>
+                <div class="photo-box">
+                    <img src="photo2.jpg" alt="Memory 2" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <span class="photo-placeholder" style="display:none;">📸 Photo 2</span>
+                </div>
+                <div class="photo-box">
+                    <img src="photo3.jpg" alt="Memory 3" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <span class="photo-placeholder" style="display:none;">📸 Photo 3</span>
+                </div>
+                <div class="photo-box">
+                    <img src="photo4.jpg" alt="Memory 4" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <span class="photo-placeholder" style="display:none;">📸 Photo 4</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="cards-container">
+            <div class="card" onclick="openCard(1)">
+                <div class="card-icon">💌</div>
+                <div class="card-title">Unknown Message</div>
+            </div>
+            <div class="card" onclick="openCard(2)">
+                <div class="card-icon">💌</div>
+                <div class="card-title">Jasmine Message</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 1 -->
+    <div class="modal" id="modal1">
+        <div class="modal-content">
+            <h3 style="color: var(--dark-yellow); margin-top:0; text-align: center;">Dear kling klong</h3>
+            <p>HAAAPPPYYY BIRTHDAYYY!!! I hope ang gift ok ra bisan sigig ai og fix sa bug hahahaha soo... Mao ra and pag adto nimo sa manila ba gai kog laki please lab u mwaaps</p>
+            <button class="close-btn" onclick="closeCard(1)">Close</button>
+        </div>
+    </div>
+
+    <!-- Modal 2 -->
+    <div class="modal" id="modal2">
+        <div class="modal-content">
+            <h3 style="color: var(--dark-yellow); margin-top:0; text-align: center;">Happy Birthday, Kling! 🥳🤍</h3>
+            <p>I'm so sorry nga wala ko kaanha to celebrate your birthday with you kay naa gyud mi online class both morning and afternoon. 🥺 I hope you enjoy today.</p>
+
+            <p>I pray that God continues to bless you with good health, genuine happiness, and the strength to achieve all your dreams and goals in life. I know kaya kaayo nimo na and naa rami always if needed nimo.</p>
+
+            <p>Amping pirmi, especially nig mubalik naka sa Manila nga ikaw ra usa. Please please take care of yourself.</p>
+
+            <p>Just remember that no matter how far you are, naa ra gihapon mi diri cheering for you and always rooting for your success hihihihi.🫶</p>
+
+            <p>Thank you for being such an good friend. I'm really grateful to have someone like you in my life.</p>
+
+            <p style="margin-bottom: 5px;">Enjoy your special day, Kling! I love you so much!🤍🫶</p>
+            <button class="close-btn" onclick="closeCard(2)">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const wrongPhrases = [
+            "ataya Mali uy 🤦‍♀️",
+            "pag tarung ba 🤨",
+            "hilak ko Ron 😭",
+            "BAHUG beylat 💀"
+        ];
+
+      // CONFIGURATION: Set the date when you two officially started right here!
+        // Format: Year, Month Index (0=Jan, 1=Feb, 2=Mar... so August is 7, Sept is 8), Day, Hour, Minute
+        const anniversaryDate = new Date(2025, 7, 20, 0, 0, 0).getTime(); 
+
+        function updateRelationshipTracker() {
+            const now = new Date().getTime();
+            const timePassed = now - anniversaryDate;
+
+            // Mathematical conversions for running clock counts
+            const days = Math.floor(timePassed / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timePassed % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timePassed % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timePassed % (1000 * 60)) / 1000);
+
+            // Dynamically inject values into display block metrics
+            document.getElementById('box-days').innerText = days;
+            document.getElementById('box-hours').innerText = hours < 10 ? '0' + hours : hours;
+            document.getElementById('box-mins').innerText = minutes < 10 ? '0' + minutes : minutes;
+            document.getElementById('box-secs').innerText = seconds < 10 ? '0' + seconds : seconds;
+        }
+
+        // Keep the clock looping every single second
+        setInterval(updateRelationshipTracker, 1000);
+        updateRelationshipTracker();
+
+        function checkPassword() {
+            const month = document.getElementById('birthMonth').value;
+            const day = document.getElementById('birthDay').value;
+            const errorMsg = document.getElementById('errorMsg');
+
+            if (month === "07" && day === "04") {
+                errorMsg.style.display = "none";
+                
+                const lockScreen = document.getElementById('lockScreen');
+                lockScreen.style.opacity = "0";
+                lockScreen.style.visibility = "hidden";
+                
+                const mainContent = document.getElementById('mainContent');
+                mainContent.style.opacity = "1";
+                mainContent.style.transform = "translateY(0)";
+
+                for(let i = 1; i <= 6; i++) {
+                    document.getElementById(`fl${i}`).classList.add('bloom');
+                }
+
+                startPetalFall();
+            } else {
+                const randomPhrase = wrongPhrases[Math.floor(Math.random() * wrongPhrases.length)];
+                errorMsg.innerText = randomPhrase;
+                errorMsg.style.display = "block";
+            }
+        }
+
+        function startPetalFall() {
+            const container = document.getElementById('petalContainer');
+            container.style.display = 'block';
+            
+            const petalCount = 25; 
+            const shadesOfYellow = ['#fde047', '#fef08a', '#fef08a', '#eab308'];
+
+            for (let i = 0; i < petalCount; i++) {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+                
+                const size = Math.random() * 12 + 8; 
+                petal.style.width = `${size}px`;
+                petal.style.height = `${size}px`;
+                petal.style.left = `${Math.random() * 100}%`;
+                petal.style.animationDuration = `${Math.random() * 3 + 3}s`; 
+                petal.style.animationDelay = `${Math.random() * 5}s`;
+                petal.style.backgroundColor = shadesOfYellow[Math.floor(Math.random() * shadesOfYellow.length)];
+                
+                container.appendChild(petal);
+            }
+        }
+
+        function blowCandle() {
+            const flame = document.getElementById('candleFlame');
+            const btn = document.getElementById('blowBtn');
+            
+            flame.classList.add('blown-out');
+            btn.innerText = "✨ Wish Made! ✨";
+            btn.style.backgroundColor = "#fef08a";
+            btn.disabled = true;
+        }
+
+        function openCard(cardNumber) {
+            document.getElementById(`modal${cardNumber}`).style.display = 'flex';
+        }
+
+        function closeCard(cardNumber) {
+            document.getElementById(`modal${cardNumber}`).style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
